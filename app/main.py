@@ -1,10 +1,11 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 
 app = FastAPI()
 
 products = [
-     {"id":3,"name":"laptap","price":23400},
-    {"id":4,"name":"mobile","price":400}
+     {"id":2,"name":"car","price":2653400},
+     {"id":3,"name":"laptop","price":23400},
+     {"id":4,"name":"mobile","price":400}
 ]
 
 @app.get("/")
@@ -12,16 +13,24 @@ def home():
     return {"message":"welcome to shopEsay"}
 
 @app.get("/products")
-def get_product():
-    return products
+def get_products():
+    if  products:
+        return products
+    raise HTTPException(
+        status_code=404,
+        detail="Product not found"
+    )
+
 
 @app.get("/product/{id}")
 def get_product_by_id(id:int):
-    for produ in products:
-        if(produ["id"] ==id):
-           return produ
-        else:
-           return "product not found"
+    for items in products:
+       if(items["id"] ==id):
+           return items
+    raise HTTPException(
+            status_code=404,
+            detail="Product not found"
+        )
 
 @app.get("/search")
 def search_product(search_name:str):
